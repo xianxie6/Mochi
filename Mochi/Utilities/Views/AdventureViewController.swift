@@ -428,7 +428,7 @@ class AdventureViewController: UIViewController {
     }
     
     private func updateAdventureButton() {
-        if let adventure = adventureManager.currentAdventure {
+        if adventureManager.currentAdventure != nil {
             adventureButton.setTitle("⏳ 冒险进行中...", for: .normal)
             adventureButton.isEnabled = false
             adventureButton.alpha = 0.6

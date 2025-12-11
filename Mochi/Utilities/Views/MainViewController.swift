@@ -332,15 +332,15 @@ class MainViewController: UIViewController {
         adventureButton.tintColor = Colors.softPurple
         navigationItem.leftBarButtonItem = adventureButton
         
-        // 右侧：声音按钮
-        let soundButton = UIBarButtonItem(
-            image: UIImage(systemName: "speaker.wave.3.fill"),
+        // 右侧：更多功能菜单
+        let menuButton = UIBarButtonItem(
+            image: UIImage(systemName: "ellipsis.circle"),
             style: .plain,
             target: self,
-            action: #selector(soundButtonTapped)
+            action: #selector(menuButtonTapped)
         )
-        soundButton.tintColor = Colors.deepTeal
-        navigationItem.rightBarButtonItem = soundButton
+        menuButton.tintColor = Colors.deepTeal
+        navigationItem.rightBarButtonItem = menuButton
     }
     
     // MARK: - Update UI
@@ -359,10 +359,27 @@ class MainViewController: UIViewController {
     }
     
     private func updatePetGif(for state: PetState) {
+        let pet = petManager.currentPet
         let gifName: String
+        
+        // 2.0版本：根据状态和情绪选择动画
         switch state {
         case .idle:
-            gifName = "cat_idle"
+            // 根据情绪选择不同的待机动画
+            switch pet.mood {
+            case .happy:
+                gifName = "cat_happy"
+            case .normal:
+                gifName = "cat_idle"
+            case .sleepy:
+                gifName = "cat_sleeping"
+            case .curious:
+                gifName = "cat_happy"  // 好奇时使用开心动画
+            case .excited:
+                gifName = "cat_happy"
+            case .sad:
+                gifName = "cat_idle"
+            }
         case .playing:
             gifName = "cat_happy"
         case .sleeping:
@@ -483,15 +500,52 @@ class MainViewController: UIViewController {
         presentAdventureViewController()
     }
     
-    @objc private func soundButtonTapped() {
+    @objc private func menuButtonTapped() {
         hapticManager.playHaptic(.soft)
-        // TODO: 实现声音开关功能
+        
+        let alert = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+        
+        // 外观定制
+        alert.addAction(UIAlertAction(title: "🎨 外观定制", style: .default) { [weak self] _ in
+            self?.presentCustomizationViewController()
+        })
+        
+        // 收藏图鉴
+        alert.addAction(UIAlertAction(title: "📚 收藏图鉴", style: .default) { [weak self] _ in
+            self?.presentCollectionViewController()
+        })
+        
+        // 声音开关
+        alert.addAction(UIAlertAction(
+            title: audioManager.getSoundEnabled() ? "🔇 关闭声音" : "🔊 开启声音",
+            style: .default
+        ) { [weak self] _ in
+            self?.audioManager.toggleSound()
+        })
+        
+        alert.addAction(UIAlertAction(title: "取消", style: .cancel))
+        
+        present(alert, animated: true)
     }
     
     private func presentAdventureViewController() {
         let adventureVC = AdventureViewController()
         let navController = UINavigationController(rootViewController: adventureVC)
         navController.modalPresentationStyle = .fullScreen
+        present(navController, animated: true)
+    }
+    
+    private func presentCustomizationViewController() {
+        let customizationVC = PetCustomizationViewController()
+        let navController = UINavigationController(rootViewController: customizationVC)
+        navController.modalPresentationStyle = .pageSheet
+        present(navController, animated: true)
+    }
+    
+    private func presentCollectionViewController() {
+        let collectionVC = CollectionViewController()
+        let navController = UINavigationController(rootViewController: collectionVC)
+        navController.modalPresentationStyle = .pageSheet
         present(navController, animated: true)
     }
 }

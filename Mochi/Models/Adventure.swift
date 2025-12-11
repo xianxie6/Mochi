@@ -100,21 +100,33 @@ class AdventureManager {
         initializeItems()
     }
     
-    // MARK: - 初始化物品库
+    // MARK: - 初始化物品库（2.0版本：扩展到15个纪念品）
     private func initializeItems() {
         if collectedItems.isEmpty {
-            // 预定义物品库
+            // 预定义物品库（15个纪念品）
             let allItems = [
+                // 食物类（5个）
                 AdventureItem(id: "fish_1", name: "小鱼干", emoji: "🐟", description: "新鲜的小鱼干，猫咪的最爱", rarity: .common, category: .food),
                 AdventureItem(id: "cookie_1", name: "小饼干", emoji: "🍪", description: "香脆的小饼干", rarity: .common, category: .food),
-                AdventureItem(id: "ball_1", name: "小皮球", emoji: "⚽", description: "可以滚动的小球", rarity: .rare, category: .toy),
-                AdventureItem(id: "ribbon_1", name: "蝴蝶结", emoji: "🎀", description: "漂亮的蝴蝶结装饰", rarity: .rare, category: .decoration),
-                AdventureItem(id: "star_1", name: "星星碎片", emoji: "⭐", description: "闪闪发光的星星碎片", rarity: .epic, category: .special),
-                AdventureItem(id: "crown_1", name: "小皇冠", emoji: "👑", description: "精致的迷你皇冠", rarity: .epic, category: .decoration),
-                AdventureItem(id: "gem_1", name: "神秘宝石", emoji: "💎", description: "传说中的神秘宝石", rarity: .legendary, category: .special),
                 AdventureItem(id: "bone_1", name: "大骨头", emoji: "🦴", description: "香喷喷的大骨头", rarity: .common, category: .food),
+                AdventureItem(id: "apple_1", name: "红苹果", emoji: "🍎", description: "香甜的红苹果", rarity: .common, category: .food),
+                AdventureItem(id: "honey_1", name: "蜂蜜罐", emoji: "🍯", description: "甜美的蜂蜜", rarity: .rare, category: .food),
+                
+                // 玩具类（4个）
+                AdventureItem(id: "ball_1", name: "小皮球", emoji: "⚽", description: "可以滚动的小球", rarity: .rare, category: .toy),
+                AdventureItem(id: "yarn_1", name: "毛线球", emoji: "🧶", description: "彩色的毛线球", rarity: .common, category: .toy),
+                AdventureItem(id: "bell_1", name: "小铃铛", emoji: "🔔", description: "清脆的铃铛", rarity: .rare, category: .toy),
+                AdventureItem(id: "top_1", name: "旋转陀螺", emoji: "🪀", description: "有趣的旋转玩具", rarity: .epic, category: .toy),
+                
+                // 装饰类（4个）
+                AdventureItem(id: "ribbon_1", name: "蝴蝶结", emoji: "🎀", description: "漂亮的蝴蝶结装饰", rarity: .rare, category: .decoration),
                 AdventureItem(id: "feather_1", name: "彩色羽毛", emoji: "🪶", description: "美丽的彩色羽毛", rarity: .rare, category: .decoration),
-                AdventureItem(id: "shell_1", name: "贝壳", emoji: "🐚", description: "海边捡到的贝壳", rarity: .common, category: .decoration)
+                AdventureItem(id: "shell_1", name: "贝壳", emoji: "🐚", description: "海边捡到的贝壳", rarity: .common, category: .decoration),
+                AdventureItem(id: "crown_1", name: "小皇冠", emoji: "👑", description: "精致的迷你皇冠", rarity: .epic, category: .decoration),
+                
+                // 特殊类（2个）
+                AdventureItem(id: "star_1", name: "星星碎片", emoji: "⭐", description: "闪闪发光的星星碎片", rarity: .epic, category: .special),
+                AdventureItem(id: "gem_1", name: "神秘宝石", emoji: "💎", description: "传说中的神秘宝石", rarity: .legendary, category: .special)
             ]
             
             // 保存到UserDefaults（作为物品库，不是已收集的物品）
@@ -122,6 +134,15 @@ class AdventureManager {
                 userDefaults.set(encoded, forKey: "adventureItemsLibrary")
             }
         }
+    }
+    
+    // MARK: - 获取所有物品（供CollectionManager使用）
+    func getAllItems() -> [AdventureItem] {
+        if let itemsData = userDefaults.data(forKey: "adventureItemsLibrary"),
+           let decoded = try? JSONDecoder().decode([AdventureItem].self, from: itemsData) {
+            return decoded
+        }
+        return []
     }
     
     // MARK: - 数据持久化
@@ -147,38 +168,38 @@ class AdventureManager {
         }
     }
     
-    // MARK: - 冒险场景
+    // MARK: - 冒险场景（2.0版本：3个核心场景）
     func getAvailableScenes() -> [AdventureScene] {
         return [
             AdventureScene(
-                id: "garden",
-                name: "花园探险",
-                emoji: "🌺",
-                description: "在美丽的花园中寻找宝藏",
-                duration: 30,
-                energyCost: 20,
-                possibleItems: ["fish_1", "cookie_1", "ribbon_1", "feather_1"],
+                id: "forest",
+                name: "神秘森林",
+                emoji: "🌲",
+                description: "探索神秘的森林，寻找隐藏的宝藏",
+                duration: 60,
+                energyCost: 30,
+                possibleItems: ["apple_1", "yarn_1", "feather_1", "star_1", "top_1"],
                 unlockLevel: 0
             ),
             AdventureScene(
                 id: "beach",
-                name: "海滩寻宝",
+                name: "宁静海滩",
                 emoji: "🏖️",
-                description: "在海边寻找美丽的贝壳",
+                description: "在宁静的海滩上寻找美丽的贝壳和宝物",
                 duration: 45,
-                energyCost: 30,
-                possibleItems: ["shell_1", "star_1", "ball_1"],
-                unlockLevel: 3
+                energyCost: 25,
+                possibleItems: ["shell_1", "star_1", "ball_1", "honey_1", "bell_1"],
+                unlockLevel: 0
             ),
             AdventureScene(
-                id: "forest",
-                name: "森林探索",
-                emoji: "🌲",
-                description: "深入神秘的森林",
-                duration: 60,
+                id: "mountain",
+                name: "高山之巅",
+                emoji: "⛰️",
+                description: "攀登高山，发现稀有的宝物",
+                duration: 90,
                 energyCost: 40,
-                possibleItems: ["gem_1", "crown_1", "star_1"],
-                unlockLevel: 5
+                possibleItems: ["gem_1", "crown_1", "star_1", "top_1", "honey_1"],
+                unlockLevel: 3
             )
         ]
     }
@@ -240,6 +261,8 @@ class AdventureManager {
                 if !collectedItems.contains(where: { $0.id == randomItem.id }) {
                     collectedItems.append(randomItem)
                     foundItems.append(randomItem)
+                    // 同步到CollectionManager
+                    CollectionManager.shared.addItemFromAdventure(randomItem)
                 }
             }
         }

@@ -14,13 +14,14 @@ enum PetType: String, Codable {
     case dog = "狗狗"
 }
 
-// MARK: - 宠物情绪
+// MARK: - 宠物情绪（2.0版本：新增好奇情绪）
 enum PetMood: String, Codable {
     case happy = "开心"
     case normal = "平静"
     case sleepy = "困倦"
     case excited = "兴奋"
     case sad = "低落"
+    case curious = "好奇"  // 2.0新增
     
     var emoji: String {
         switch self {
@@ -29,6 +30,7 @@ enum PetMood: String, Codable {
         case .sleepy: return "😴"
         case .excited: return "🤩"
         case .sad: return "🥺"
+        case .curious: return "🤔"  // 2.0新增
         }
     }
 }
@@ -39,6 +41,43 @@ enum PetState: String, Codable {
     case playing = "玩耍"
     case sleeping = "睡觉"
     case eating = "进食"
+}
+
+// MARK: - 宠物外观类型（2.0版本）
+enum PetBodyColor: String, Codable {
+    case orange = "橙色"
+    case gray = "灰色"
+    case white = "白色"
+    case black = "黑色"
+    case brown = "棕色"
+    case calico = "三花"
+    
+    var hexColor: String {
+        switch self {
+        case .orange: return "#FFA500"
+        case .gray: return "#808080"
+        case .white: return "#FFFFFF"
+        case .black: return "#000000"
+        case .brown: return "#8B4513"
+        case .calico: return "#FFD700"
+        }
+    }
+}
+
+enum PetEarType: String, Codable {
+    case normal = "普通"
+    case pointy = "尖尖"
+    case round = "圆圆"
+    case floppy = "垂垂"
+    
+    var emoji: String {
+        switch self {
+        case .normal: return "👂"
+        case .pointy: return "🔺"
+        case .round: return "⭕"
+        case .floppy: return "📂"
+        }
+    }
 }
 
 // MARK: - 宠物数据模型
@@ -56,6 +95,10 @@ class Pet: Codable {
     var totalInteractions: Int
     var adventureItems: [String] // 冒险收集物
     
+    // MARK: - 外观属性（2.0版本）
+    var bodyColor: PetBodyColor
+    var earType: PetEarType
+    
     // MARK: - 初始化
     init(name: String = "Mochi", type: PetType = .cat) {
         self.name = name
@@ -70,6 +113,10 @@ class Pet: Codable {
         self.createdDate = Date()
         self.totalInteractions = 0
         self.adventureItems = []
+        
+        // 默认外观
+        self.bodyColor = .orange
+        self.earType = .normal
     }
     
     // MARK: - 交互方法
